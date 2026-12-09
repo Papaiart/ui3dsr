@@ -70,8 +70,9 @@ static void main_menu(ui3 *ui, game *g)
 static void settings(ui3 *ui, game *g)
 {
     static const char *const tabs[] = { "Picture", "Sound", "Controls" };
-    static const char *const resolutions[] = { "640 × 360", "1280 × 720", "1920 × 1080" };
-    static const char *const languages[] = { "English", "Français", "Español", "Português" };
+    /* UTF-8 written out byte by byte, so that every compiler reads the same text: 640 × 360, Français, ... */
+    static const char *const resolutions[] = { "640 \xC3\x97 360", "1280 \xC3\x97 720", "1920 \xC3\x97 1080" };
+    static const char *const languages[] = { "English", "Fran\xC3\xA7" "ais", "Espa\xC3\xB1ol", "Portugu\xC3\xAAs" };
     ui3_panel_begin(ui, "Settings", 70, 10, 180, 0);
     ui3_tabs(ui, tabs, 3, &g->tab);
     if (g->tab == 0) {
@@ -172,7 +173,7 @@ static void hud(ui3 *ui, const char *out)
         ui3_bar(ui, "health", x, y, 70, 7, health[f], ui3_rgb565(220, 50, 50));
         ui3_bar(ui, NULL, x, y + 10, 48, 4, 0.8f, ui3_rgb565(80, 170, 240));
         ui3_anchor(ui, UI3_TOP_RIGHT, 0, 0, 0, 0, &x, &y);
-        ui3_counter(ui, &coin, x, y, UI3_RIGHT, "× %d", 1250 + 12 * f);
+        ui3_counter(ui, &coin, x, y, UI3_RIGHT, "\xC3\x97 %d", 1250 + 12 * f); /* × 1250 */
         ui3_notices(ui, UI3_TOP_CENTER, 0, 0, 140);
         ui3_hint h[2] = { { NULL, "A", "Jump" }, { NULL, "X", "Fire" } };
         ui3_hints(ui, h, 2, UI3_BOTTOM_LEFT, 0, 0);

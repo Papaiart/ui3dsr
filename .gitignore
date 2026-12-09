@@ -4,13 +4,11 @@
 CMakeUserPresets.json
 
 # Output of the demo and the tests run by hand
-*.ppm
 *.bmp
 
 # Compiled files
 *.o
 *.obj
-!/tests/assets/*.obj
 *.exe
 *.pdb
 *.ilk

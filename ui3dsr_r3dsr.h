@@ -19,14 +19,17 @@
 #include "ui3dsr.h"
 #include "r3dsr.h"
 
-/* ui3_init for the context's size, drawing into it as the widgets are called. */
+/* ui3_init for the context's size, drawing into it as the widgets are called. The size is taken now: after
+   resizing the context, set ui->width and ui->height to its new size. */
 void ui3_init_r3dsr(ui3 *ui, r3_context *ctx, int scale);
 /* Draws a recorded frame (ui3_record) into ctx, in order, clipped to its band. */
 void ui3_r3dsr_render(r3_context *ctx, const ui3 *ui);
 /* Draws one command: a ui3_draw_fn, target an r3_context. */
 void ui3_r3dsr_draw(void *ctx, const ui3_command *command, const char *text);
 
-/* The UI's view of an R3DSR texture: its base level. */
+/* The UI's view of an R3DSR texture: its base level, taken now. It points at the texture's texels and coverage, so
+   the r3_texture must outlive it; if the texture is loaded again or changes size, take a new view. Pictures point
+   at the ui3_texture itself, so keep it (not a temporary) for as long as they are drawn. */
 ui3_texture ui3_r3dsr_texture(const r3_texture *texture);
 
 #endif

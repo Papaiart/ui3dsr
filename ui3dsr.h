@@ -309,7 +309,7 @@ typedef struct {
     int panel_x, panel_y, panel_width, cursor_y, panel_slot; /* inner_x, inner_width: where widgets go */
     int columns, column, repeat, cell_height, line_height; /* columns 0: one widget a line */
     int cell_x[UI3_MAX_COLUMNS], cell_width[UI3_MAX_COLUMNS];
-    /* IDs: the ui3_push_id stack and an ui3_next_id waiting for its widget */
+    /* IDs: the ui3_push_id stack and a ui3_next_id waiting for its widget */
     uint32_t id_stack[UI3_ID_DEPTH];
     int id_depth;
     uint32_t next_key;
@@ -346,7 +346,9 @@ typedef struct {
 } ui3;
 
 /* A UI for a buffer of width x height pixels; scale is the font pixel size (1: as drawn). It draws nothing until it
-   is given a backend: ui3_draw_into (or ui3_init_fb, ui3_init_r3dsr), or a list to record into. */
+   is given a backend: ui3_draw_into (or ui3_init_fb, ui3_init_r3dsr), or a list to record into. The UI keeps the
+   size: when the buffer is resized, set ui->width and ui->height before the next ui3_begin (ui3_init again would
+   also forget the focus, the panels' heights and the screens). */
 void ui3_init(ui3 *ui, int width, int height, int scale);
 /* Every widget from now on hands its commands to draw(target, command, text) as it is called. NULL: none. */
 void ui3_draw_into(ui3 *ui, ui3_draw_fn draw, void *target);

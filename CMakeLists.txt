@@ -17,6 +17,9 @@ project(UI3DSR
 # below, checked against its hash) for the test that holds the two backends to the same pixels; to use a copy
 # you already have instead: -DFETCHCONTENT_SOURCE_DIR_R3DSR=path/to/r3dsr. -DUI3DSR_FETCH_R3DSR=OFF: none.
 
+if(CMAKE_VERSION VERSION_LESS 3.21) # PROJECT_IS_TOP_LEVEL came with 3.21
+    string(COMPARE EQUAL "${CMAKE_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}" PROJECT_IS_TOP_LEVEL)
+endif()
 option(UI3DSR_BUILD_TESTS "Build the test programs and register them with CTest" ${PROJECT_IS_TOP_LEVEL})
 option(UI3DSR_BUILD_EXAMPLES "Build ui3dsr_menu, a menu drawn without any renderer" ${PROJECT_IS_TOP_LEVEL})
 option(UI3DSR_FETCH_R3DSR "Download R3DSR for the R3DSR backend when no r3dsr::r3dsr target is there"

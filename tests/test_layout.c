@@ -51,22 +51,22 @@ static void settings_frame(ui3 *u, const ui3_input *in, menu_state *m, int hud)
     ui3_begin(u, in);
     u->style.panel_alpha = 255;
     u->style.title_font = &ui3_font_large;
-    ui3_panel_begin(u, "Be\xC3\xA1ll\xC3\xADt\xC3\xA1sok", 190, 40, 260, 0);
+    ui3_panel_begin(u, "Settings", 190, 40, 260, 0);
     u->style.label_align = UI3_CENTER;
-    ui3_label(u, "K\xC3\xA9p \xC3\xA9s hang");
+    ui3_label(u, "Picture and sound");
     u->style.label_align = UI3_LEFT;
-    ui3_slider(u, "Hanger\xC5\x91", &m->volume, 0.0f, 1.0f);
-    ui3_checkbox(u, "\xC3\x81rny\xC3\xA9kok", &m->shadows);
+    ui3_slider(u, "Volume", &m->volume, 0.0f, 1.0f);
+    ui3_checkbox(u, "Shadows", &m->shadows);
     ui3_row(u, 3, NULL);
-    ui3_button(u, "Alacsony");
-    ui3_button(u, "K\xC3\xB6zepes");
-    ui3_button(u, "Magas");
+    ui3_button(u, "Low");
+    ui3_button(u, "Medium");
+    ui3_button(u, "High");
     ui3_separator(u);
     ui3_grid(u, 4, 0, 22);
     for (int i = 0; i < 8; i++) {
         ui3_push_id(u, i);
         char name[16];
-        snprintf(name, sizeof name, "%d. p\xC3\xA1lya", i + 1);
+        snprintf(name, sizeof name, "Level %d", i + 1);
         if (ui3_button(u, name)) m->clicked = i + 1;
         ui3_pop_id(u);
     }
@@ -74,8 +74,8 @@ static void settings_frame(ui3 *u, const ui3_input *in, menu_state *m, int hud)
     ui3_progress(u, 0.37f);
     static const int widths[2] = { -1, 70 };
     ui3_row(u, 2, widths);
-    ui3_button(u, "Vissza");
-    ui3_button(u, "Kil\xC3\xA9p\xC3\xA9s");
+    ui3_button(u, "Back");
+    ui3_button(u, "Quit");
     ui3_panel_end(u);
     if (hud) {
         ui3_text_style ts;
@@ -88,15 +88,15 @@ static void settings_frame(ui3 *u, const ui3_input *in, menu_state *m, int hud)
         ui3_anchor(u, UI3_TOP_RIGHT, w, h, 0, 0, &x, &y);
         ui3_print(u, x, y, &ts, "\xE2\x82\xAC 1250");
         ts.color = ui3_rgb565(120, 255, 140);
-        ui3_text_size(u, &ts, "\xC3\x89let: 87%", &w, &h);
+        ui3_text_size(u, &ts, "Health: 87%", &w, &h);
         ui3_anchor(u, UI3_BOTTOM_LEFT, w, h, 0, 0, &x, &y);
-        ui3_print(u, x, y, &ts, "\xC3\x89let: 87%%");
+        ui3_print(u, x, y, &ts, "Health: 87%%");
         ts.font = NULL;
         ts.color = 0xFFFF;
         ts.edge = UI3_SHADOW;
         ts.align = UI3_CENTER;
         ui3_anchor(u, UI3_BOTTOM_CENTER, 0, ui3_line_height(u), 0, 0, &x, &y);
-        ui3_print(u, x, y, &ts, "A: Kiv\xC3\xA1laszt   B: Vissza");
+        ui3_print(u, x, y, &ts, "A: Select   B: Back");
     }
     ui3_end(u);
 }
@@ -241,9 +241,9 @@ static void test_border(void)
     ui3_text_style ts;
     memset(&ts, 0, sizeof ts);
     int tw, th, tw1;
-    ui3_text_size(&u, &ts, "Kil\xC3\xA9p\xC3\xA9s", &tw, &th);
+    ui3_text_size(&u, &ts, "Quit", &tw, &th);
     ui3_virtual(&u, 0, 0);
-    ui3_text_size(&u, &ts, "Kil\xC3\xA9p\xC3\xA9s", &tw1, NULL);
+    ui3_text_size(&u, &ts, "Quit", &tw1, NULL);
     CHECK(tw == tw1 && th == ui3_font_small.line_height, "text size in UI pixels (%d, %d)", tw, th);
 }
 
@@ -485,7 +485,7 @@ static void test_ids(void)
             ui3_begin(&ui, &in);
             ui3_panel_begin(&ui, "Menu", 10, 10, 200, 0);
             if (keyed) ui3_next_id(&ui, "start");
-            clicks += ui3_button(&ui, frame == 0 ? "Start" : "Ind\xC3\xADt\xC3\xA1s");
+            clicks += ui3_button(&ui, frame == 0 ? "Start" : "Play");
             ui3_panel_end(&ui);
             ui3_end(&ui);
         }

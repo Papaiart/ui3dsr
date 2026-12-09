@@ -179,40 +179,40 @@ static void test_grid(void)
 enum { MAIN = 1, SETTINGS = 2 };
 typedef struct { int play, quit, tab, resolution, fullscreen, volume, music; } game;
 
-static const char *const bindings[12] = { "El\xC5\x91re", "H\xC3\xA1tra", "Balra", "Jobbra", "Ugr\xC3\xA1s", "Guggol\xC3\xA1s",
-                                          "Fut\xC3\xA1s", "Haszn\xC3\xA1l", "Fegyver 1", "Fegyver 2", "T\xC3\xA9rk\xC3\xA9p",
-                                          "Sz\xC3\xBCnet" };
-static const char *const keys_of[12] = { "W", "S", "A", "D", "Sz\xC3\xB3k\xC3\xB6z", "Ctrl", "Shift", "E", "1", "2", "M", "Esc" };
+static const char *const bindings[12] = { "Forward", "Backward", "Left", "Right", "Jump", "Crouch",
+                                          "Run", "Use", "Weapon 1", "Weapon 2", "Map",
+                                          "Pause" };
+static const char *const keys_of[12] = { "W", "S", "A", "D", "Space", "Ctrl", "Shift", "E", "1", "2", "M", "Esc" };
 
 static void menu_frame(ui3 *u, const ui3_input *in, game *g)
 {
-    static const char *const tabs[3] = { "K\xC3\xA9p", "Hang", "Ir\xC3\xA1ny\xC3\xADt\xC3\xA1s" };
+    static const char *const tabs[3] = { "Picture", "Sound", "Controls" };
     static const char *const resolutions[3] = { "640 x 360", "1280 x 720", "1920 x 1080" };
     ui3_begin(u, in);
     switch (ui3_screen(u)) {
     case MAIN:
-        ui3_panel_begin(u, "F\xC5\x91men\xC3\xBC", 220, 90, 200, 0);
-        ui3_describe(u, "\xC3\x9Aj j\xC3\xA1t\xC3\xA9k ind\xC3\xADt\xC3\xA1sa");
-        if (ui3_button(u, "J\xC3\xA1t\xC3\xA9k")) g->play = 1;
-        ui3_describe(u, "K\xC3\xA9p, hang, ir\xC3\xA1ny\xC3\xADt\xC3\xA1s");
-        if (ui3_button(u, "Be\xC3\xA1ll\xC3\xADt\xC3\xA1sok")) ui3_screen_push(u, SETTINGS);
-        ui3_describe(u, "Vissza az asztalra");
-        if (ui3_button(u, "Kil\xC3\xA9p\xC3\xA9s")) ui3_modal_open(u, "Kil\xC3\xA9p\xC3\xA9s##quit");
+        ui3_panel_begin(u, "Main menu", 220, 90, 200, 0);
+        ui3_describe(u, "Start a new game");
+        if (ui3_button(u, "Play")) g->play = 1;
+        ui3_describe(u, "Picture, sound, controls");
+        if (ui3_button(u, "Settings")) ui3_screen_push(u, SETTINGS);
+        ui3_describe(u, "Back to the desktop");
+        if (ui3_button(u, "Quit")) ui3_modal_open(u, "Quit##quit");
         ui3_panel_end(u);
         break;
     case SETTINGS:
-        ui3_panel_begin(u, "Be\xC3\xA1ll\xC3\xADt\xC3\xA1sok", 170, 30, 300, 0);
+        ui3_panel_begin(u, "Settings", 170, 30, 300, 0);
         ui3_tabs(u, tabs, 3, &g->tab);
         if (g->tab == 0) {
-            ui3_describe(u, "A k\xC3\xA9p felbont\xC3\xA1sa");
-            ui3_choice(u, "Felbont\xC3\xA1s", resolutions, 3, &g->resolution);
-            ui3_describe(u, "Ablak vagy teljes k\xC3\xA9perny\xC5\x91");
-            ui3_checkbox(u, "Teljes k\xC3\xA9perny\xC5\x91", &g->fullscreen);
+            ui3_describe(u, "The picture's resolution");
+            ui3_choice(u, "Resolution", resolutions, 3, &g->resolution);
+            ui3_describe(u, "A window or the full screen");
+            ui3_checkbox(u, "Full screen", &g->fullscreen);
         } else if (g->tab == 1) {
-            ui3_describe(u, "Hanger\xC5\x91");
-            ui3_slider_int(u, "Hanger\xC5\x91", &g->volume, 0, 10);
-            ui3_describe(u, "Zene");
-            ui3_slider_int(u, "Zene", &g->music, 0, 10);
+            ui3_describe(u, "Volume");
+            ui3_slider_int(u, "Volume", &g->volume, 0, 10);
+            ui3_describe(u, "Music");
+            ui3_slider_int(u, "Music", &g->music, 0, 10);
         } else {
             ui3_list_begin(u, "keys", 100);
             for (int i = 0; i < 12; i++) {
@@ -226,19 +226,19 @@ static void menu_frame(ui3 *u, const ui3_input *in, game *g)
             ui3_list_end(u);
         }
         ui3_separator(u);
-        ui3_describe(u, "Vissza a f\xC5\x91men\xC3\xBC" "be");
-        if (ui3_button(u, "Vissza")) ui3_screen_pop(u);
+        ui3_describe(u, "Back to the main menu");
+        if (ui3_button(u, "Back")) ui3_screen_pop(u);
         ui3_panel_end(u);
         break;
     }
-    if (ui3_modal_begin(u, "Kil\xC3\xA9p\xC3\xA9s##quit", 200)) {
-        ui3_label(u, "Biztosan kil\xC3\xA9psz?");
+    if (ui3_modal_begin(u, "Quit##quit", 200)) {
+        ui3_label(u, "Quit the game?");
         ui3_row(u, 2, NULL);
-        ui3_describe(u, "Igen, kil\xC3\xA9p\xC3\xA9s");
-        if (ui3_button(u, "Igen")) g->quit = 1;
+        ui3_describe(u, "Yes, quit");
+        if (ui3_button(u, "Yes")) g->quit = 1;
         ui3_default_focus(u);
-        ui3_describe(u, "Nem, maradok");
-        if (ui3_button(u, "Nem")) ui3_modal_close(u);
+        ui3_describe(u, "No, stay");
+        if (ui3_button(u, "No")) ui3_modal_close(u);
         ui3_modal_end(u);
     }
     ui3_text_style ts;
@@ -273,21 +273,21 @@ static void test_whole_menu(void)
     ui3_screen_push(&ui, MAIN);
     const step steps[] = {
         { 0, "", "nothing pressed: no focus shown" },
-        { UI3_NAV_DOWN, "\xC3\x9Aj j\xC3\xA1t\xC3\xA9k ind\xC3\xADt\xC3\xA1sa", "a press shows the focus on the first button" },
-        { UI3_NAV_DOWN, "K\xC3\xA9p, hang, ir\xC3\xA1ny\xC3\xADt\xC3\xA1s", "down: Settings" },
+        { UI3_NAV_DOWN, "Start a new game", "a press shows the focus on the first button" },
+        { UI3_NAV_DOWN, "Picture, sound, controls", "down: Settings" },
         { UI3_NAV_CONFIRM, NULL, "pressed: the settings screen is pushed" },
         { 0, "", "the new screen's first frame: the focus is placed at its end" },
-        { 0, "A k\xC3\xA9p felbont\xC3\xA1sa", "on the screen's first widget" },
-        { UI3_NAV_RIGHT, "A k\xC3\xA9p felbont\xC3\xA1sa", "right changes the choice and keeps the focus" },
-        { UI3_NAV_DOWN, "Ablak vagy teljes k\xC3\xA9perny\xC5\x91", "down: the checkbox" },
+        { 0, "The picture's resolution", "on the screen's first widget" },
+        { UI3_NAV_RIGHT, "The picture's resolution", "right changes the choice and keeps the focus" },
+        { UI3_NAV_DOWN, "A window or the full screen", "down: the checkbox" },
         { UI3_NAV_RIGHT, NULL, "right turns it on" },
         { UI3_NAV_TAB_NEXT, "", "the shoulder: the next tab; its widgets get the focus at the frame's end" },
-        { UI3_NAV_RIGHT, "Hanger\xC5\x91", "right: the volume up a step" },
-        { UI3_NAV_DOWN, "Zene", "down: music" },
-        { UI3_NAV_LEFT, "Zene", "left: music down a step" },
+        { UI3_NAV_RIGHT, "Volume", "right: the volume up a step" },
+        { UI3_NAV_DOWN, "Music", "down: music" },
+        { UI3_NAV_LEFT, "Music", "left: music down a step" },
         { UI3_NAV_TAB_NEXT, "", "the controls tab, a scrolling list" },
-        { 0, "El\xC5\x91re", "its first binding" },
-        { UI3_NAV_DOWN, "H\xC3\xA1tra", "down the list" },
+        { 0, "Forward", "its first binding" },
+        { UI3_NAV_DOWN, "Backward", "down the list" },
     };
     int n = (int)(sizeof steps / sizeof steps[0]);
     for (int i = 0; i < n; i++) {
@@ -311,21 +311,21 @@ static void test_whole_menu(void)
           last ? last->clip_bottom : 0);
     CHECK(!first || first->y + line <= first->clip_top, "and the first is above it, clipped");
     menu_frame(&ui, &down, &g);
-    CHECK(!strcmp(ui.description, "Vissza a f\xC5\x91men\xC3\xBC" "be"), "down out of the list: Back (%s)", ui.description);
+    CHECK(!strcmp(ui.description, "Back to the main menu"), "down out of the list: Back (%s)", ui.description);
 
     /* back with CANCEL: the main menu, the focus on Settings again */
     const step back[] = {
         { UI3_NAV_CANCEL, NULL, "CANCEL pops the screen" },
-        { 0, "K\xC3\xA9p, hang, ir\xC3\xA1ny\xC3\xADt\xC3\xA1s", "the main menu, Settings focused as it was left" },
-        { UI3_NAV_CANCEL, "K\xC3\xA9p, hang, ir\xC3\xA1ny\xC3\xADt\xC3\xA1s", "CANCEL on the first screen does nothing" },
-        { UI3_NAV_DOWN, "Vissza az asztalra", "down: Quit" },
+        { 0, "Picture, sound, controls", "the main menu, Settings focused as it was left" },
+        { UI3_NAV_CANCEL, "Picture, sound, controls", "CANCEL on the first screen does nothing" },
+        { UI3_NAV_DOWN, "Back to the desktop", "down: Quit" },
         { UI3_NAV_CONFIRM, NULL, "pressed: the window opens" },
-        { 0, "Nem, maradok", "the focus is in the window, on its default button" },
-        { UI3_NAV_UP, "Nem, maradok", "up: nothing else in the window that way, the screen behind is out of reach" },
+        { 0, "No, stay", "the focus is in the window, on its default button" },
+        { UI3_NAV_UP, "No, stay", "up: nothing else in the window that way, the screen behind is out of reach" },
         { UI3_NAV_CANCEL, NULL, "CANCEL closes the window" },
-        { 0, "Vissza az asztalra", "the focus back on Quit" },
+        { 0, "Back to the desktop", "the focus back on Quit" },
         { UI3_NAV_CONFIRM, NULL, "the window again" },
-        { UI3_NAV_LEFT, "Igen, kil\xC3\xA9p\xC3\xA9s", "left: Yes" },
+        { UI3_NAV_LEFT, "Yes, quit", "left: Yes" },
         { UI3_NAV_CONFIRM, NULL, "pressed" },
     };
     for (int i = 0; i < (int)(sizeof back / sizeof back[0]); i++) {
@@ -373,16 +373,16 @@ static void test_window(void)
     menu_frame(&ui, &none, &g);
     menu_frame(&ui, &none, &g);
     int play_x, play_y, quit_x, quit_y;
-    CHECK(click_text("J\xC3\xA1t\xC3\xA9k", &play_x, &play_y) && click_text("Kil\xC3\xA9p\xC3\xA9s", &quit_x, &quit_y),
+    CHECK(click_text("Play", &play_x, &play_y) && click_text("Quit", &quit_x, &quit_y),
           "the main menu's buttons are drawn");
     click(&g, quit_x, quit_y);
     CHECK(ui.modal != 0 && !ui.navigating, "a click on Quit opens the window, the mouse leading");
     menu_frame(&ui, &none, &g);
-    CHECK(find_text(&ui, "Biztosan kil\xC3\xA9psz?") != NULL, "the window is drawn");
+    CHECK(find_text(&ui, "Quit the game?") != NULL, "the window is drawn");
     click(&g, play_x, play_y);
     CHECK(ui.modal != 0 && !g.play, "a click on the screen behind it does nothing");
     int no_x, no_y;
-    CHECK(click_text("Nem", &no_x, &no_y), "its No button is drawn");
+    CHECK(click_text("No", &no_x, &no_y), "its No button is drawn");
     click(&g, no_x, no_y);
     CHECK(ui.modal == 0 && !g.quit, "No closes it");
     click(&g, play_x, play_y);

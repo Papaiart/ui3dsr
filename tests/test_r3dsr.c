@@ -75,39 +75,39 @@ static void frame_of(ui3 *ui, state *s, const ui3_input *in, int frame)
     ui3_picture icon = { &skin_texture, 8, 0, 8, 8 };
     ui3_begin(ui, in);
     if (frame == 1) ui3_screen_push(ui, 1);
-    ui3_panel_begin(ui, "Beállítások", 10, 10, 180, 0);
+    ui3_panel_begin(ui, "Settings", 10, 10, 180, 0);
     ui3_tabs(ui, tabs, 3, &s->tab);
-    ui3_checkbox(ui, "Árnyékok", &s->check);
-    ui3_slider(ui, "Hangerő", &s->volume, 0.0f, 1.0f);
-    ui3_choice(ui, "Nehézség", levels, 4, &s->difficulty);
+    ui3_checkbox(ui, "Shadows", &s->check);
+    ui3_slider(ui, "Volume", &s->volume, 0.0f, 1.0f);
+    ui3_choice(ui, "Difficulty", levels, 4, &s->difficulty);
     ui3_list_begin(ui, "levels", 50);
     for (int i = 0; i < 6; i++) {
         ui3_push_id(ui, i);
-        if (ui3_button_icon(ui, &icon, "Pálya")) s->level = i, ui3_notify(ui, "Pálya %d", i);
+        if (ui3_button_icon(ui, &icon, "Level")) s->level = i, ui3_notify(ui, "Level %d", i);
         ui3_pop_id(ui);
     }
     ui3_list_end(ui);
     ui3_progress(ui, s->volume);
-    if (ui3_button(ui, "Kilépés")) ui3_modal_open(ui, "Biztosan kilépsz?##quit");
+    if (ui3_button(ui, "Quit")) ui3_modal_open(ui, "Quit the game?##quit");
     ui3_panel_end(ui);
-    if (ui3_modal_begin(ui, "Biztosan kilépsz?##quit", 140)) {
+    if (ui3_modal_begin(ui, "Quit the game?##quit", 140)) {
         ui3_row(ui, 2, NULL);
-        if (ui3_button(ui, "Igen")) ui3_modal_close(ui);
-        if (ui3_button(ui, "Nem")) ui3_modal_close(ui);
+        if (ui3_button(ui, "Yes")) ui3_modal_close(ui);
+        if (ui3_button(ui, "No")) ui3_modal_close(ui);
         ui3_modal_end(ui);
     }
     s->health = (float)(frame % 60) / 59.0f;
     ui3_bar(ui, "health", 200, 12, 100, 8, 1.0f - s->health, ui3_rgb565(220, 40, 40));
-    ui3_counter(ui, &icon, 300, 26, UI3_RIGHT, "x %d", frame);
+    ui3_counter(ui, &icon, 300, 26, UI3_RIGHT, "\xC3\x97 %d", frame);
     ui3_text_style outlined;
     memset(&outlined, 0, sizeof outlined);
     outlined.color = 0xFFFF;
     outlined.edge = UI3_OUTLINE;
     outlined.align = UI3_CENTER;
     outlined.font = &ui3_font_large;
-    ui3_print(ui, 250, 50, &outlined, "Kör %d", frame / 10);
+    ui3_print(ui, 250, 50, &outlined, "Round %d", frame / 10);
     ui3_notices(ui, UI3_TOP_RIGHT, 0, 40, 110);
-    ui3_hint hints[2] = { { &icon, NULL, "Kiválaszt" }, { NULL, "Esc", "Vissza" } };
+    ui3_hint hints[2] = { { &icon, NULL, "Select" }, { NULL, "Esc", "Back" } };
     ui3_hints(ui, hints, 2, UI3_BOTTOM_CENTER, 0, 0);
     ui3_end(ui);
 }

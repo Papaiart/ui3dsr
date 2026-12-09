@@ -37,7 +37,8 @@ void ui3_fb_init(ui3_fb *fb, uint16_t *pixels, int width, int height);
 /* Only rows begin .. end - 1 are drawn from now on (cut to the buffer). */
 void ui3_fb_set_band(ui3_fb *fb, int begin, int end);
 
-/* ui3_init for fb's size, drawing into fb as the widgets are called. */
+/* ui3_init for fb's size, drawing into fb as the widgets are called. The size is taken now: if the buffer changes,
+   ui3_fb_init it again and set ui->width and ui->height to its new size. */
 void ui3_init_fb(ui3 *ui, ui3_fb *fb, int scale);
 /* Draws a recorded frame (ui3_record) into fb, in order, within its band. */
 void ui3_fb_render(ui3_fb *fb, const ui3 *ui);
