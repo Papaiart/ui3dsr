@@ -64,8 +64,10 @@ target_link_libraries(my_game PRIVATE ui3dsr::r3dsr)    # and the R3DSR backend,
 | `ui3dsr_fb.h`, `ui3dsr_fb.c` | The framebuffer backend: any RGB565 buffer |
 | `ui3dsr_r3dsr.h`, `ui3dsr_r3dsr.c` | The R3DSR backend: an R3DSR context, over the 3D scene |
 | `examples/menu.c` | The menus and the HUD in the pictures, drawn without a renderer |
+| `win32_demo/` | A Windows demo: a small game's menus and HUD in a window, with the mouse, the keys and a gamepad, menu sounds and key bindings |
 | `support/ui3dsr_bmp.h` | Saving RGB565 as BMP, for the example and the tests |
 | `tests/` | Seven test programs, run by `ctest` |
+| `docs/manual/ui3dsr_manual.pdf` | The programmer's manual |
 | `docs/design.md` | The design document: what was built, phase by phase, and why |
 
 ## Drawing
