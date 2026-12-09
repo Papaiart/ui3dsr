@@ -3,7 +3,7 @@
  * Copyright (c) 2026 PapaiArt. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-PapaiArt-Commercial (see LICENSE, COMMERCIAL.md)
  */
 /*
- * Tests for the immediate-mode UI: glyph pixels, clipping, mouse and keyboard / pad behaviour of every widget,
+ * Tests for the immediate-mode UI: glyph pixels, clipping, blended rectangles to the bit, mouse and keyboard / pad behaviour of every widget,
  * recording, and a screenshot (ui_menu.bmp) to read. Text itself (UTF-8, fonts, wrapping) is in test_text.c.
  *
  *   test_ui <output folder>
@@ -116,6 +116,45 @@ static void test_clipping(void)
     ui3_slider(&ui, "Slider", &(float){ 0.5f }, 0.0f, 1.0f);
     ui3_end(&ui);
     CHECK(1, "drawing past every edge stays inside the buffer (run under AddressSanitizer)");
+}
+
+static void test_blending(void)
+{
+    /* see-through rectangles over a background of every colour, so that channels move up and down: each pixel
+       against the rule in test_util.h, draw by draw, across enough draws that the threshold moves on by rows too */
+    static uint16_t expected[W * H];
+    ui3_fb_init(&ctx, color, W, H);
+    for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++) color[y * W + x] = ui3_rgb565(x * 255 / (W - 1), y * 255 / (H - 1), (x * 7 + y * 13) & 255);
+    memcpy(expected, color, sizeof expected);
+    static const struct { int x, y, w, h; uint16_t color; int alpha; } rects[] = {
+        { 10, 10, 120, 80, 0xF8E3, 128 }, { -20, 40, 100, 90, 0x17A7, 77 }, { 200, -10, 150, 60, 0xFFFF, 200 },
+        { W + 5, 0, 10, 10, 0x0000, 100 },  /* off the buffer: not drawn, no draw number */
+        { 50, 50, 60, 60, 0x001F, 0 },      /* alpha 0: nothing */
+        { 0, 0, W, H, 0x0000, 1 },          /* almost nothing: the rounding alone */
+        { 30, 120, 90, 70, 0xFE40, 255 },   /* solid, but a draw all the same */
+        { 100, 20, 180, 170, 0x59F9, 254 },
+    };
+    uint32_t phase = 5;
+    ctx.blend_phase = phase;
+    for (int round = 0; round < 3; round++)
+        for (int i = 0; i < (int)(sizeof rects / sizeof *rects); i++) {
+            int x0 = rects[i].x, y0 = rects[i].y, x1 = x0 + rects[i].w, y1 = y0 + rects[i].h, alpha = rects[i].alpha;
+            fb_fill_rect(&ctx, x0, y0, rects[i].w, rects[i].h, rects[i].color, (uint8_t)alpha);
+            if (x0 < 0) x0 = 0;
+            if (y0 < 0) y0 = 0;
+            if (x1 > W) x1 = W;
+            if (y1 > H) y1 = H;
+            if (!alpha || x0 >= x1 || y0 >= y1) continue;
+            for (int y = y0; y < y1; y++)
+                for (int x = x0; x < x1; x++)
+                    expected[y * W + x] = expected_blend(rects[i].color, expected[y * W + x], alpha, x, y, phase);
+            phase++;
+        }
+    int wrong = 0;
+    for (int i = 0; i < W * H; i++) wrong += color[i] != expected[i];
+    CHECK(wrong == 0 && ctx.blend_phase == phase, "blended rectangles: %d pixels off the dithered rule, blend_phase %u of %u",
+          wrong, ctx.blend_phase, phase);
 }
 
 /* A panel with two buttons, a checkbox and a slider, as a game would build it each frame. */
@@ -381,6 +420,7 @@ int main(int argc, char **argv)
     const char *out = argc > 1 ? argv[1] : ".";
     test_glyphs();
     test_clipping();
+    test_blending();
     test_mouse();
     test_keys();
     test_same_labels();

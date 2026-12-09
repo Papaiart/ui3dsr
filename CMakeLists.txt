@@ -21,8 +21,8 @@ option(UI3DSR_BUILD_TESTS "Build the test programs and register them with CTest"
 option(UI3DSR_BUILD_EXAMPLES "Build ui3dsr_menu, a menu drawn without any renderer" ${PROJECT_IS_TOP_LEVEL})
 option(UI3DSR_FETCH_R3DSR "Download R3DSR for the R3DSR backend when no r3dsr::r3dsr target is there"
        ${PROJECT_IS_TOP_LEVEL})
-set(UI3DSR_R3DSR_COMMIT b91d3868c0adc4da573b10b80663fe3ac9be652b)
-set(UI3DSR_R3DSR_SHA256 5b90581fc8131233a9a2fe6fb7109b717952e0fa02ba99bef2f52aff3ee30d78)
+set(UI3DSR_R3DSR_COMMIT fb383421f34276f82047bfb6e944031de4cd2595)
+set(UI3DSR_R3DSR_SHA256 cf366954aaa71d718d852d77e52fd202c91d236613c65426529443649a3ee5ab)
 
 function(ui3dsr_warnings target)
     if(MSVC)

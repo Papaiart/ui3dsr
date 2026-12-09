@@ -161,7 +161,7 @@ case SETTINGS:
     ui3_describe(&ui, "The size of the picture");
     ui3_choice(&ui, "Resolution", resolutions, 3, &resolution);
     ui3_slider_int(&ui, "Volume", &volume, 0, 10);
-    if (ui3_button(&ui, "Vissza")) ui3_screen_pop(&ui);
+    if (ui3_button(&ui, "Back")) ui3_screen_pop(&ui);
     ui3_panel_end(&ui);
     break;
 }
@@ -229,7 +229,9 @@ if (ui3_event_count(&ui, UI3_EVENT_BLOCKED)) play(knock);
 
 ## Tests
 
-`ctest` runs seven programs: every widget by mouse and by keys, recording against drawing at once and in bands,
+`ctest` runs seven programs: every widget by mouse and by keys, blended rectangles and pictures against the
+dithered rule pixel by pixel (so the framebuffer is held to R3DSR's blending even when R3DSR is not there),
+recording against drawing at once and in bands,
 the fonts and text setting (UTF-8 with broken bytes, coverage, accents, wrapping, edges), a 640 x 360 menu drawn at
 1920 x 1080 against the same menu at 1x, a whole menu (settings with tabs, a scrolling list, back, quitting through
 a confirmation window) walked with nothing but gamepad actions, pictures against the texel each pixel should read,

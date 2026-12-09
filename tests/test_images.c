@@ -4,7 +4,7 @@
  */
 /*
  * Tests for pictures and skins: the image drawing against the texel each pixel should read, worked out on its own here
- * (stretching, wrapping, clipping far off screen, alpha, tint, bands); nine-slice frames, the image widget and the
+ * (stretching, wrapping, clipping far off screen, alpha, tint, bands, the dithered blend); nine-slice frames, the image widget and the
  * icon button; a skin with no pictures drawing exactly the colours; a skinned menu recorded and drawn in two bands
  * against the same menu drawn at once, its list cut to its box; random input; and a screenshot (ui_skin.bmp).
  *
@@ -181,6 +181,46 @@ static void test_draw_image(void)
     fb_draw_image(&top, &tex, 0, 0, 8, 8, 30, 30, 50, 50, 0xFFFF, 77);
     CHECK(!memcmp(whole, color, sizeof whole), "two bands give the pixels of one context, blending included");
     tex.alpha = NULL;
+}
+
+/* ---- the blended pixels themselves ---- */
+
+static void test_image_blending(void)
+{
+    /* pictures with every kind of coverage and call alpha, stretched and cut by the edges, over a background of
+       every colour: each pixel against the rule in test_util.h, draw by draw */
+    static uint16_t expected[W * H];
+    static uint8_t cover[64];
+    for (int i = 0; i < 64; i++) cover[i] = (uint8_t)(i * 37 % 256);
+    ui3_fb_init(&ctx, color, W, H);
+    for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++) color[y * W + x] = ui3_rgb565(x * 255 / (W - 1), y * 255 / (H - 1), (x * 7 + y * 13) & 255);
+    memcpy(expected, color, sizeof expected);
+    static const struct { int covered, x, y, size, alpha; } draws[] = {
+        { 0, 5, 5, 8, 100 }, { 1, 20, 3, 8, 255 }, { 1, 40, 10, 16, 200 }, { 0, -4, 60, 24, 1 },
+        { 1, 150, 100, 16, 128 }, { 0, 70, 40, 40, 254 }, { 1, 60, 30, 32, 77 }, { 1, W + 3, 0, 8, 90 },
+    };
+    uint32_t phase = 6;
+    ctx.blend_phase = phase;
+    for (int round = 0; round < 3; round++)
+        for (int i = 0; i < (int)(sizeof draws / sizeof *draws); i++) {
+            int x0 = draws[i].x, y0 = draws[i].y, n = draws[i].size, alpha = draws[i].alpha;
+            tex.alpha = draws[i].covered ? cover : NULL;
+            fb_draw_image(&ctx, &tex, 0, 0, 8, 8, x0, y0, n, n, 0xFFFF, (uint8_t)alpha);
+            if (x0 >= W || y0 >= H || x0 + n <= 0 || y0 + n <= 0) continue; /* off the buffer: no draw number */
+            for (int y = y0 < 0 ? 0 : y0; y < y0 + n && y < H; y++)
+                for (int x = x0 < 0 ? 0 : x0; x < x0 + n && x < W; x++) {
+                    int t = (int)(source_of(y - y0, 8, n) * 8 + source_of(x - x0, 8, n));
+                    int a = ((draws[i].covered ? cover[t] : 255) * alpha + 127) / 255;
+                    expected[y * W + x] = expected_blend(texels[t], expected[y * W + x], a, x, y, phase);
+                }
+            phase++;
+        }
+    tex.alpha = NULL;
+    int wrong = 0;
+    for (int i = 0; i < W * H; i++) wrong += color[i] != expected[i];
+    CHECK(wrong == 0 && ctx.blend_phase == phase, "blended pictures: %d pixels off the dithered rule, blend_phase %u of %u",
+          wrong, ctx.blend_phase, phase);
 }
 
 /* ---- a recorded picture cut to a list's rows ---- */
@@ -696,6 +736,7 @@ int main(int argc, char **argv)
 {
     const char *out = argc > 1 ? argv[1] : ".";
     test_draw_image();
+    test_image_blending();
     test_clipped_render();
     test_frames();
     test_skins(out);

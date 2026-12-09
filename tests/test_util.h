@@ -77,4 +77,33 @@ static void fb_line(ui3_fb *fb, int x0, int y0, int x1, int y1, uint16_t color, 
     fb_fill_rect(fb, left, top, abs(x1 - x0) + 1, abs(y1 - y0) + 1, color, alpha);
 }
 
+/* ---- blending, written out from the rule rather than taken from the backend ----
+   A see-through rectangle or picture moves every channel of the pixel towards its colour by alpha / 256 (alpha
+   0..255 counted as 0..256), rounded down after adding a threshold from the 4 x 4 Bayer matrix, 16 i + 8. The
+   threshold moves on with blend_phase, the draw's number: one column per draw, one row per four draws. These are
+   the pixels R3DSR's r3_fill_rect and r3_draw_image give, so the framebuffer is held to them even with no R3DSR. */
+
+static int bayer_threshold(int64_t x, int64_t y, uint32_t phase)
+{
+    static const int bayer[4][4] = { { 0, 8, 2, 10 }, { 12, 4, 14, 6 }, { 3, 11, 1, 9 }, { 15, 7, 13, 5 } };
+    return 16 * bayer[(y + phase / 4) % 4][(x + phase) % 4] + 8;
+}
+
+/* v / 256 rounded towards minus infinity, for negative v too */
+static int floor_div_256(int v) { return v >= 0 ? v / 256 : -((255 - v) / 256); }
+
+/* what pixel (x, y) holding `pixel` becomes when `color` is drawn over it with alpha, as draw number `phase` */
+static uint16_t expected_blend(uint16_t color, uint16_t pixel, int alpha, int64_t x, int64_t y, uint32_t phase)
+{
+    if (alpha <= 0) return pixel;
+    if (alpha >= 255) return color;
+    static const int shift[3] = { 11, 5, 0 }, mask[3] = { 31, 63, 31 };
+    int weight = alpha + alpha / 128, threshold = bayer_threshold(x, y, phase), out = 0;
+    for (int i = 0; i < 3; i++) {
+        int s = color >> shift[i] & mask[i], d = pixel >> shift[i] & mask[i];
+        out |= (d + floor_div_256((s - d) * weight + threshold)) << shift[i];
+    }
+    return (uint16_t)out;
+}
+
 #endif
