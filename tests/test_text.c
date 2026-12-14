@@ -256,6 +256,74 @@ static void test_wrapping(void)
     CHECK(left == 50, "the wrapped line starts at the left edge, not after the spaces (%d)", left);
 }
 
+/* A typewriter: the first n characters, broken into lines and aligned as the whole text is. */
+static void test_typed(void)
+{
+    ui3_text_style ts = plain(&ui3_font_small, 1, 0xFFFF);
+    int word, h, line = ui3_font_small.line_height;
+    const char *text = "Hanger\xC5\x91 be\xC3\xA1ll\xC3\xADt\xC3\xA1sa"; /* 7 + 1 + 10 characters */
+    ui3_text_size(&ui, &ts, "be\xC3\xA1ll\xC3\xADt\xC3\xA1sa", &word, &h);
+    ts.width = word + 2;
+    ts.align = UI3_CENTER;
+
+    reset_buffer();
+    ui3_print(&ui, 50, 50, &ts, "%s", text);
+    box whole = ink_box(0xFFFF);
+    CHECK(whole.y1 > 50 + line, "the whole text takes two lines (%d..%d)", whole.y0, whole.y1);
+
+    /* all of it: the same pixels as without the limit */
+    static uint16_t first[W * H];
+    memcpy(first, color, sizeof first);
+    reset_buffer();
+    ts.limit = 1;
+    ts.characters = 18;
+    ui3_print(&ui, 50, 50, &ts, "%s", text);
+    CHECK(!memcmp(first, color, sizeof first), "18 of 18 characters draw what the whole text does");
+    reset_buffer();
+    ts.characters = 1000;
+    ui3_print(&ui, 50, 50, &ts, "%s", text);
+    CHECK(!memcmp(first, color, sizeof first), "1000 of 18 characters draw what the whole text does");
+
+    /* the first word: on the first line, where the whole text has it, nothing below */
+    reset_buffer();
+    ts.characters = 7;
+    ui3_print(&ui, 50, 50, &ts, "%s", text);
+    box b = ink_box(0xFFFF);
+    int same = 1;
+    for (int y = 0; y < 50 + line; y++)
+        for (int x = 0; x < W; x++)
+            if (color[y * W + x] != first[y * W + x]) same = 0;
+    CHECK(same && b.y1 <= 50 + line, "7 characters: the first line as the whole text has it, nothing below (%d)", b.y1);
+    /* the space dropped at the break counts as a character: 8 draw what 7 do */
+    static uint16_t seven[W * H];
+    memcpy(seven, color, sizeof seven);
+    reset_buffer();
+    ts.characters = 8;
+    ui3_print(&ui, 50, 50, &ts, "%s", text);
+    CHECK(!memcmp(seven, color, sizeof seven), "8 characters: the space at the break adds nothing");
+
+    /* two letters of the second word: on the second line, centred as the whole word is, not by themselves */
+    reset_buffer();
+    ts.characters = 10;
+    ui3_print(&ui, 50, 50, &ts, "%s", text);
+    b = ink_box(0xFFFF);
+    int left = W;
+    for (int y = 50 + line; y < 50 + 2 * line; y++)
+        for (int x = 0; x < W; x++)
+            if (first[y * W + x] == 0xFFFF && x < left) left = x;
+    CHECK(b.y1 > 50 + line && b.x0 == left && b.x1 < whole.x1, "10 characters: 'be' starts the second line where the whole word does (%d, %d)",
+          b.x0, left);
+
+    /* none */
+    reset_buffer();
+    ts.characters = 0;
+    ui3_print(&ui, 50, 50, &ts, "%s", text);
+    CHECK(ink_box(0xFFFF).count == 0, "0 characters: nothing");
+    ts.characters = -5;
+    ui3_print(&ui, 50, 50, &ts, "%s", text);
+    CHECK(ink_box(0xFFFF).count == 0, "fewer than 0: nothing");
+}
+
 static void test_alignment(void)
 {
     ui3_text_style ts = plain(&ui3_font_large, 2, 0xFFFF);
@@ -457,6 +525,7 @@ int main(int argc, char **argv)
     test_accents();
     test_measure();
     test_wrapping();
+    test_typed();
     test_alignment();
     test_edges();
     test_random();

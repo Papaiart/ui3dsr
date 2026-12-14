@@ -358,13 +358,21 @@ static void print_text(ui3 *ui, int64_t x, int64_t y, const ui3_text_style *ts, 
 {
     face f = face_of(ui, ts);
     int64_t box = ts->width > 0 ? (int64_t)ts->width * ui->unit : 0, step = (int64_t)f.font->line_height * f.k;
-    for (size_t start = 0, next; start < length; start = next, y += step) {
+    int64_t left_over = ts->limit ? (ts->characters > 0 ? ts->characters : 0) : INT64_MAX; /* characters to draw */
+    for (size_t start = 0, next; start < length && left_over > 0; start = next, y += step) {
         int64_t extent;
-        size_t end = line_end(f, text, length, start, box, &next, &extent);
+        size_t end = line_end(f, text, length, start, box, &next, &extent), shown = end;
+        if (ts->limit) {
+            /* the characters of this line that are still to be typed, then those dropped at its break */
+            size_t i = start;
+            for (; i < end && left_over > 0; left_over--) ui3_utf8_next(text, end, &i);
+            shown = i;
+            for (i = end; i < next && left_over > 0; left_over--) ui3_utf8_next(text, next, &i);
+        }
         int64_t left = x;
         if (ts->align == UI3_CENTER) left += half(ui, box - extent);
         else if (ts->align == UI3_RIGHT) left += box - extent;
-        put_line(ui, f, left, y, ts->color, ts->edge, ts->edge_color, text + start, end - start, NO_CLIP);
+        put_line(ui, f, left, y, ts->color, ts->edge, ts->edge_color, text + start, shown - start, NO_CLIP);
     }
 }
 

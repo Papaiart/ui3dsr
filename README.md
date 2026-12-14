@@ -118,7 +118,7 @@ panel transparency are in `ui.style`.
 
 Text is UTF-8, in two built-in pixel fonts (a small one, the default, and a large one for titles), so
 "Français", "Größe" and "Łódź" come out as written. `ui3_print` sets text with a font, size, alignment, word wrapping
-and a shadow or outline; `ui3_text_size` measures it. `tools/make_font.py --ttf font.ttf --size 16 --name my_font`
+and a shadow or outline, and types it out a character at a time if asked; `ui3_text_size` measures it. `tools/make_font.py --ttf font.ttf --size 16 --name my_font`
 turns a TrueType or OpenType font into a header (with Pillow); the font's licence is the game's to settle.
 
 ## Layout

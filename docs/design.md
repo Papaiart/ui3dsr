@@ -202,6 +202,9 @@ typedef struct {
   all-zero style is valid.
 - With width 0 the alignment is around x (centred: x is the middle; right: x is the right edge). With a width,
   lines break between words; inside a word only when that word alone is wider. The spaces at a break are dropped.
+- With `limit` 1 only the first `characters` characters are drawn (a typewriter), but the lines break and align as
+  for the whole text, so a word being typed out stays where it will end up. The spaces dropped at a break count as
+  characters; 0 or fewer draws nothing.
 - `\n` starts a new line. `ui3_text` keeps its old form: left aligned, with the style's shadow.
 - `ui3_text_size` gives the width (to the last ink of the widest line) and the height (lines × line height),
   without the edge.

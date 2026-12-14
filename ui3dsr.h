@@ -180,6 +180,9 @@ typedef struct {
                                middle, RIGHT: x is the right edge) */
     int width;              /* in UI pixels; > 0: lines break between words to fit (inside a word only if it
                                alone is wider) */
+    int limit;              /* 1: only the first `characters` characters are drawn, the lines broken and aligned
+                               as for the whole text, so a word being typed out does not jump to the next line */
+    int characters;
 } ui3_text_style;
 
 /* One drawing command of a recorded frame. */
